@@ -19,19 +19,20 @@ Quan sát ảnh BEV của ba frame A cho thấy mô hình tạo khá nhiều box
 
 | Cấu hình | Xóa | Thêm | Sửa | Chi phí |
 |---|---:|---:|---:|---:|
-| Gốc | | | | |
-| `best_config.json` | | | | |
+| Gốc | 35 | 14 | 12 | 30.5 |
+| `best_config.json` | 5 | 19 | 10 | 25.5 |
 
-- Tham số đã đổi trong `best_config.json`: ...
-- Kết quả leave-one-out: ...
-- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: ...
+- Tham số thay đổi chính trong `best_config.json`: `score_thr` tăng từ `0.1` lên `0.5`; `min_points` được giữ ở `0`.
+- Ba frame A có chi phí sau tune lần lượt là `7.8`, `6.6`, `11.1`; tổng là `25.5`, thấp hơn cấu hình gốc `30.5`.
+- Với `score_thr=0.5`, các giá trị `min_points=0, 5, 10` đều cho cùng chi phí `25.5`. Vì vậy kết quả cho thấy `score_thr` là tham số có tác động chính, còn chưa có đủ bằng chứng để kết luận `min_points` giúp thêm. Do chỉ có 3 frame tune, cấu hình vẫn có nguy cơ overfit.
 
 ## 3. Trước/sau (bước 8)
 
-![so sánh](../../d14_136/compare/<frame>.jpg)
+![so sánh A](../../d14_136/compare/s01f03.jpg)
 
-- `scripts/pp_compare.py` báo giảm (hoặc tăng) ...% công sửa trên tập A.
-- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: ...
+- `scripts/pp_compare.py` báo chi phí giảm từ `30.5` xuống `25.5`, tức giảm khoảng `16%` công sửa trên tập A.
+- Dự đoán ở mục 1 đúng một phần: tăng `score_thr` đúng là hướng hiệu quả nhất, vì cấu hình tốt nhất tăng ngưỡng lên `0.5` và giảm chi phí. Tuy nhiên, `min_points=5` không tạo thêm cải thiện so với `min_points=0`.
+- Ảnh compare của ba frame A nằm trong `d14_136/compare/`.
 
 ## 4. Tập B
 
@@ -39,9 +40,11 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_136/frames_B.txt --config d14
 
 | Xóa | Thêm | Sửa | Chi phí |
 |---:|---:|---:|---:|
-| | | | |
+| 32 | 19 | 20 | 38.6 |
 
-- Loại box tốn công sửa nhất ở tập B: ...
+- So với cấu hình gốc, chi phí tập B giảm từ `102.5` xuống `38.6`, tương đương giảm khoảng `62%`.
+- Công thức chi phí là `0.3 × xóa + 1.0 × thêm + 0.5 × sửa`; số đo trên tập B gồm 32 box xóa, 19 box thêm và 20 box sửa.
+- Ảnh compare của 12 frame B nằm trong `d14_136/compare_B/`.
 
 ## 5. Giới hạn
 
